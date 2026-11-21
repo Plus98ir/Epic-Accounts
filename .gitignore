@@ -1,0 +1,4 @@
+# saved Epic logins + per-account game settings: never commit
+Accounts/
+private/
+*.exe
