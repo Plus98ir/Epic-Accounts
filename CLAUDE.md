@@ -14,7 +14,8 @@ Windows launcher that switches between several Epic Games accounts on ONE Window
 ## How switching works
 1. Refuse if Fortnite is running (its settings file would be overwritten).
 2. Close the Epic launcher (graceful, then `taskkill /f /t`).
-3. Save the active account: new launcher (v2) `%LOCALAPPDATA%\com.epicgames.eglv2\auth\*` → `<name>.eglv2\`;
+3. Save the active account: new launcher (v2) `%LOCALAPPDATA%\com.epicgames.eglv2\auth\*` → `<name>.eglv2\` AND its Credential Manager
+   entries (`credentials.com.epicgames.eglv2.prod`, `eos-sdk:prod-fn:0`) DPAPI-encrypted → `<name>.eglv2\keychain\`;
    old launcher `...\EpicGamesLauncher\Saved\Config\WindowsEditor|Windows\GameUserSettings.ini` → `<name>.ini`;
    Fortnite `%LOCALAPPDATA%\FortniteGame\Saved\Config\WindowsClient\GameUserSettings.ini` → `<name>.fortnite-gfx.cfg`.
 4. Restore the chosen account's files (no saved login → auth emptied → Epic asks to sign in once), write `current.txt`, start Epic.
