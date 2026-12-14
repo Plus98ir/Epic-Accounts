@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0a10">
+<meta name="referrer" content="no-referrer">
+<title>Epic Accounts — switch Epic Games accounts in one click</title>
+<meta name="description" content="Several Epic Games accounts on one Windows user: one click and the Epic launcher opens signed in with the account you picked. Separate Fortnite graphics per account. Free, open source, FA/EN. Unofficial.">
+<meta property="og:title" content="Epic Accounts">
+<meta property="og:description" content="Switch between your Epic Games accounts in one click. Unofficial, free and open source.">
+<meta property="og:image" content="https://raw.githubusercontent.com/Plus98ir/Epic-Accounts/main/Epic-Accounts.png">
+<link rel="icon" href="img/icon.png">
+<style>
+:root{--gutter:max(50px,3vw)}@media (max-width:640px){:root{--gutter:16px}}
+@font-face{font-family:Vazirmatn;font-weight:400;font-display:swap;src:url(fonts/Vazirmatn-Regular.woff2) format('woff2')}
+@font-face{font-family:Vazirmatn;font-weight:500;font-display:swap;src:url(fonts/Vazirmatn-Medium.woff2) format('woff2')}
+@font-face{font-family:Vazirmatn;font-weight:700;font-display:swap;src:url(fonts/Vazirmatn-Bold.woff2) format('woff2')}
+:root{--bg:#0b0a10;--panel:#14131c;--card:#17161f;--line:#29273a;--text:#eeecf4;--muted:#a19cb4;--dim:#716c87;--accent:#9d5cff;--accent-2:#5b8cff}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{font-family:Vazirmatn,system-ui,"Segoe UI",Tahoma,sans-serif;color:var(--text);font-size:16px;line-height:1.7;
+  background:radial-gradient(1100px 600px at 90% -10%,rgba(157,92,255,.18),transparent 60%),radial-gradient(900px 600px at -10% 40%,rgba(91,140,255,.1),transparent 60%),var(--bg)}
+a{color:inherit}
+main{width:100%;padding:24px var(--gutter)}
+@media (max-width:700px){main{padding:16px var(--gutter)}}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:12px;white-space:nowrap;text-decoration:none;font-weight:700;font-size:19px}
+.brand img{width:42px;height:42px}
+.nr{display:flex;align-items:center;gap:10px}
+.lang{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
+.lang button{font:inherit;font-size:13px;font-weight:700;border:0;background:transparent;color:var(--muted);padding:4px 11px;border-radius:7px;cursor:pointer}
+.lang button.on{background:rgba(255,255,255,.1);color:var(--text)}
+.gh{display:inline-flex;align-items:center;gap:7px;font-size:14px;text-decoration:none;color:var(--muted);padding:7px 12px;border:1px solid var(--line);border-radius:10px}
+.gh svg{width:17px;height:17px}
+.hero{display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:48px;align-items:center;min-height:min(calc(100vh - 140px),760px);padding-bottom:30px}
+@media (max-width:1000px){.hero{grid-template-columns:1fr;min-height:0;gap:30px}}
+h1{font-size:clamp(38px,4.6vw,66px);line-height:1.1;font-weight:700;letter-spacing:-.5px}
+h1 span{background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(17px,1.35vw,21px);color:var(--muted);margin:18px 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;font:inherit;font-size:16px;font-weight:700;text-decoration:none;border-radius:14px;padding:14px 22px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer}
+.btn svg{width:20px;height:20px}
+.btn.primary{background:linear-gradient(135deg,var(--accent),#7a5cff);border:0;color:#fff;box-shadow:0 10px 30px rgba(157,92,255,.3)}
+.btn .ver{font-size:.8em;opacity:.8;font-weight:500;direction:ltr;unicode-bidi:isolate}
+.small{font-size:13.5px;color:var(--dim);margin-top:14px}
+.shot{width:100%;border-radius:18px;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6);display:block}
+section{margin-top:70px}
+h2{font-size:clamp(26px,2.4vw,36px);margin-bottom:8px}
+.sub{color:var(--muted);margin-bottom:26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:16px}
+.f{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.f .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(157,92,255,.13);color:#b993ff;margin-bottom:12px}
+.f .ic svg{width:22px;height:22px}
+.f h3{font-size:17px;margin-bottom:4px}
+.f p{color:var(--muted);font-size:14.5px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;counter-reset:s}
+.st{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.st::before{counter-increment:s;content:counter(s);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;margin-bottom:12px}
+.st h3{font-size:17px;margin-bottom:4px}.st p{color:var(--muted);font-size:14.5px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+@media (max-width:900px){.split{grid-template-columns:1fr}}
+ul.chk{list-style:none;display:grid;gap:12px}
+ul.chk li{padding-inline-start:30px;position:relative;color:var(--muted)}
+ul.chk li b{color:var(--text);font-weight:500}
+ul.chk li::before{content:"";position:absolute;inset-inline-start:0;top:6px;width:18px;height:18px;border-radius:6px;background:rgba(157,92,255,.16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b993ff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center/13px no-repeat}
+.faq{display:grid;gap:12px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px}
+.faq summary{cursor:pointer;font-weight:500}
+.faq p{color:var(--muted);font-size:14.5px;margin-top:8px}
+.dl{margin-top:70px;background:linear-gradient(135deg,rgba(157,92,255,.16),rgba(91,140,255,.1));border:1px solid var(--line);border-radius:24px;padding:36px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
+.note{margin-top:22px;font-size:13px;color:var(--dim)}
+footer{margin-top:40px;padding:24px 0 10px;border-top:1px solid var(--line);color:var(--dim);font-size:14px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+footer a{color:var(--muted);text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+  <nav>
+    <a class="brand" href="./"><img src="img/icon.png" alt="">Epic Accounts</a>
+    <div class="nr">
+      <div class="lang" id="lang"><button data-l="fa">فا</button><button data-l="en">EN</button></div>
+      <a class="gh" href="https://github.com/Plus98ir/Epic-Accounts" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5Z"/></svg>GitHub</a>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div>
+      <h1 data-i="h1"></h1>
+      <p class="lead" data-i="lead"></p>
+      <div class="cta">
+        <a class="btn primary" href="dl/Epic-Accounts.exe"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.4 4.5v7H3zM11.3 4.4 21 3v8.5h-9.7zM3 12.4h7.4v7.1L3 18.5zM11.3 12.4H21V21l-9.7-1.4z"/></svg><span data-i="dlWin"></span></a>
+      </div>
+      <p class="small" data-i="req"></p>
+    </div>
+    <img class="shot" data-src-en="img/app-en.png" data-src-fa="img/app-fa.png" alt="Epic Accounts">
+  </div>
+
+  <section>
+    <h2 data-i="fTitle"></h2>
+    <p class="sub" data-i="fSub"></p>
+    <div class="grid" id="feat"></div>
+  </section>
+
+  <section>
+    <h2 data-i="hTitle"></h2>
+    <p class="sub" data-i="hSub"></p>
+    <div class="steps" id="steps"></div>
+  </section>
+
+  <section>
+    <div class="split">
+      <div>
+        <h2 data-i="sTitle"></h2>
+        <p class="sub" data-i="sSub"></p>
+        <ul class="chk" id="safe"></ul>
+      </div>
+      <img class="shot" src="img/app-update-en.png" alt="Update check">
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i="qTitle"></h2>
+    <p class="sub" data-i="qSub"></p>
+    <div class="faq" id="faq"></div>
+  </section>
+
+  <div class="dl">
+    <div><h2 data-i="dlTitle" style="margin:0"></h2><p class="sub" data-i="dlSub" style="margin:4px 0 0"></p></div>
+    <div class="cta">
+      <a class="btn primary" href="dl/Epic-Accounts.exe"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.4 4.5v7H3zM11.3 4.4 21 3v8.5h-9.7zM3 12.4h7.4v7.1L3 18.5zM11.3 12.4H21V21l-9.7-1.4z"/></svg><span data-i="dlWin"></span></a>
+    </div>
+  </div>
+  <p class="note" data-i="tm"></p>
+
+  <footer>
+    <span data-i="foot"></span>
+    <span><a href="https://corenetbase.com/">PLUS98IR</a> · <a href="https://github.com/Plus98ir/Epic-Accounts" target="_blank" rel="noopener">GitHub</a> · <a href="#support" data-support data-i="support"></a></span>
+  </footer>
+</main>
+
+<script>
+// icons: Iconoir (MIT)
+var IC = {
+  click: '<path d="M4 12h16M14 6l6 6-6 6"/>',
+  key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14.5 8.5l2 2"/>',
+  gfx: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="m8 11 2.5-2.5L13 11l3-3"/>',
+  shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  update: '<path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 4v5h-5M3 20v-5h5"/>'
+};
+var T = {
+  en: {
+    title: 'Epic Accounts — switch Epic Games accounts in one click',
+    h1: 'Switch <span>Epic Games accounts</span> in one click',
+    lead: 'Several Epic accounts on one Windows user. Pick a card and the Epic launcher opens already signed in with that account, with no password typing and no signing out. Free and open source, FA / EN.',
+    dlWin: 'Download for Windows',
+    req: 'Windows 10 / 11 · one .exe, nothing to install · works with the new and the old Epic launcher',
+    fTitle: 'What it does', fSub: 'Each account is a card. Click it and play.',
+    feat: [
+      ['click', 'One click per account', 'Click a card (or press 1–9). The app closes Epic, puts that account’s login in place and opens Epic again, signed in.'],
+      ['key', 'Sign in once, that’s it', 'Add an account, sign in to Epic once and tick “Remember me”. From then on the login is saved and comes back with one click.'],
+      ['gfx', 'Fortnite graphics per account', 'Every account keeps its own Fortnite graphics settings: performance mode on one, Epic quality on another.'],
+      ['shield', 'Your password never touches the app', 'You sign in inside Epic itself. The saved login stays on your PC, encrypted by Windows, and only works on your own Windows user.'],
+      ['bolt', 'Small and quick', 'One small .exe. Rename or delete cards, close the window after Epic opens, drag it from anywhere, FA / EN.'],
+      ['update', 'Updates itself', 'Click the version at the bottom to check for a new version. One click downloads and installs it.']
+    ],
+    hTitle: 'Get started', hSub: 'Once per account.',
+    steps: [
+      ['Download and run', 'Download the .exe and open it. If Windows shows “Windows protected your PC”, press More info → Run anyway.'],
+      ['Add an account', 'Click “New account”, give it a name (Main, Alt…), and sign in to Epic with that account. Tick “Remember me”.'],
+      ['Repeat, then switch', 'Do the same for each account. After that, one click on a card opens Epic with it.']
+    ],
+    sTitle: 'Good to know', sSub: 'A few rules keep the saved logins working.',
+    safe: [
+      '<b>Don’t press “Sign out” inside Epic.</b> It cancels the saved login. Just switch from the app.',
+      '<b>Close Fortnite before you switch.</b> The app refuses while the game is running, so its settings aren’t overwritten.',
+      '<b>Logins stay on this PC.</b> They are saved in the <code>Accounts</code> folder next to the exe and only work on the same Windows user.',
+      '<b>Your Epic account itself is never changed.</b> Deleting a card only removes the saved login from your PC.'
+    ],
+    qTitle: 'Questions', qSub: '',
+    faq: [
+      ['Epic says “too many attempts” or “limit” when I sign in', 'That message comes from Epic, not from this app. Epic briefly blocks sign-ins after many tries from the same IP. This often happens on shared VPN servers. Wait about an hour or change your VPN server, then sign in once.'],
+      ['A card says “Needs login”', 'That account’s login isn’t saved yet (or Epic expired it). Click the card and sign in to Epic once with that account. It’s saved for next time.'],
+      ['Is it safe?', 'The app never sees your password. It only copies the login files and Windows credentials that the Epic launcher itself creates, encrypted with Windows DPAPI. The code is open on GitHub.'],
+      ['Does it work on another PC?', 'Copy the app to the other PC and sign in once per account there. Saved logins can’t be moved between PCs or Windows users.']
+    ],
+    dlTitle: 'Ready?', dlSub: 'Free, open source, no ads.',
+    tm: 'Unofficial. Not affiliated with, endorsed or sponsored by Epic Games, Inc. “Epic Games”, “Epic Games Launcher” and “Fortnite” are trademarks of Epic Games, Inc.',
+    foot: 'Epic Accounts — open source by PLUS98IR', support: '☕ Support'
+  },
+  fa: {
+    title: 'Epic Accounts — عوض کردن اکانت‌های Epic با یک کلیک',
+    h1: 'اکانت‌های <span>Epic Games</span> را با یک کلیک عوض کن',
+    lead: 'چند اکانت Epic روی یک یوزر ویندوز. روی کارت اکانت کلیک کن تا لانچر Epic با همان اکانت وارد‌شده باز شود. نه رمز تایپ می‌کنی، نه از اکانت خارج می‌شوی. رایگان و متن‌باز، فارسی و انگلیسی.',
+    dlWin: 'دانلود برای ویندوز',
+    req: 'ویندوز ۱۰ و ۱۱ · فقط یک فایل exe، بدون نصب · با لانچر جدید و قدیمی Epic کار می‌کند',
+    fTitle: 'چه کار می‌کند', fSub: 'هر اکانت یک کارت است. کلیک کن و بازی کن.',
+    feat: [
+      ['click', 'هر اکانت یک کلیک', 'روی کارت کلیک کن (یا ۱ تا ۹ را بزن). برنامه Epic را می‌بندد، لاگین همان اکانت را سر جایش می‌گذارد و Epic را وارد‌شده باز می‌کند.'],
+      ['key', 'فقط یک بار لاگین', 'اکانت را اضافه کن، یک بار در Epic وارد شو و تیک «Remember me» را بزن. از آن به بعد لاگین ذخیره است و با یک کلیک برمی‌گردد.'],
+      ['gfx', 'تنظیمات گرافیک Fortnite جدا برای هر اکانت', 'هر اکانت تنظیمات گرافیک Fortnite خودش را دارد: مثلاً یکی Performance mode و یکی کیفیت Epic.'],
+      ['shield', 'رمزت هیچ‌وقت به برنامه نمی‌رسد', 'ورود داخل خود Epic انجام می‌شود. لاگین ذخیره‌شده روی کامپیوتر خودت می‌ماند، با رمزنگاری ویندوز، و فقط روی همان یوزر ویندوز کار می‌کند.'],
+      ['bolt', 'سبک و سریع', 'یک فایل exe کوچک. تغییر اسم و حذف کارت، بستن پنجره بعد از باز شدن Epic، جابه‌جا کردن پنجره از هر جایش، فارسی و انگلیسی.'],
+      ['update', 'آپدیت خودکار', 'روی شماره‌ی نسخه پایین پنجره بزن تا نسخه‌ی جدید بررسی شود. با یک کلیک دانلود و نصب می‌شود.']
+    ],
+    hTitle: 'شروع کار', hSub: 'برای هر اکانت فقط یک بار.',
+    steps: [
+      ['دانلود و اجرا', 'فایل exe را دانلود کن و بازش کن. اگر ویندوز پیغام «Windows protected your PC» داد، More info و بعد Run anyway را بزن.'],
+      ['اضافه کردن اکانت', 'روی «اکانت جدید» بزن، یک اسم بده (مثلاً Main یا Alt) و در Epic با همان اکانت وارد شو. تیک «Remember me» را بزن.'],
+      ['تکرار، بعد عوض کردن', 'برای هر اکانت همین کار را بکن. از آن به بعد با یک کلیک روی کارت، Epic با همان اکانت باز می‌شود.']
+    ],
+    sTitle: 'چند نکته', sSub: 'با رعایت این‌ها لاگین‌های ذخیره‌شده سالم می‌مانند.',
+    safe: [
+      '<b>داخل Epic دکمه‌ی «Sign out» را نزن.</b> لاگین ذخیره‌شده را باطل می‌کند. فقط از خود برنامه عوض کن.',
+      '<b>قبل از عوض کردن، Fortnite را ببند.</b> تا بازی باز است برنامه اکانت را عوض نمی‌کند تا تنظیماتش خراب نشود.',
+      '<b>لاگین‌ها روی همین کامپیوتر می‌مانند.</b> در پوشه‌ی <code>Accounts</code> کنار exe ذخیره می‌شوند و فقط روی همان یوزر ویندوز کار می‌کنند.',
+      '<b>خود اکانت Epic هیچ تغییری نمی‌کند.</b> حذف کارت فقط لاگین ذخیره‌شده را از کامپیوترت پاک می‌کند.'
+    ],
+    qTitle: 'سؤال‌ها', qSub: '',
+    faq: [
+      ['موقع ورود، Epic پیغام «too many attempts» یا «limit» می‌دهد', 'این پیغام از خود Epic است، نه از این برنامه. Epic بعد از چند بار تلاش از یک IP، ورود را مدتی می‌بندد. روی سرورهای VPN مشترک زیاد پیش می‌آید. حدود یک ساعت صبر کن یا سرور VPN را عوض کن، بعد فقط یک بار وارد شو.'],
+      ['روی یک کارت نوشته «نیاز به لاگین»', 'لاگین آن اکانت هنوز ذخیره نشده (یا Epic باطلش کرده). روی کارت بزن و یک بار با همان اکانت در Epic وارد شو. برای دفعه‌ی بعد ذخیره می‌شود.'],
+      ['امن است؟', 'برنامه هیچ‌وقت رمزت را نمی‌بیند. فقط فایل‌های لاگین و اطلاعات ورودی را که خود لانچر Epic در ویندوز می‌سازد جابه‌جا می‌کند، با رمزنگاری DPAPI ویندوز. کد برنامه روی GitHub باز است.'],
+      ['روی کامپیوتر دیگر هم کار می‌کند؟', 'برنامه را روی کامپیوتر دیگر بریز و آنجا برای هر اکانت یک بار وارد شو. لاگین‌های ذخیره‌شده بین کامپیوترها یا یوزرهای ویندوز منتقل نمی‌شوند.']
+    ],
+    dlTitle: 'آماده‌ای؟', dlSub: 'رایگان، متن‌باز، بدون تبلیغ.',
+    tm: 'غیررسمی. این برنامه هیچ ارتباطی با Epic Games, Inc. ندارد و از طرف آن تأیید یا حمایت نشده است. «Epic Games»، «Epic Games Launcher» و «Fortnite» علامت‌های تجاری Epic Games, Inc. هستند.',
+    foot: 'Epic Accounts — متن‌باز از PLUS98IR', support: '☕ حمایت'
+  }
+};
+var lang;
+try { lang = localStorage.getItem('epic.site.lang'); } catch (e) {}
+if (!lang) lang = (navigator.language || '').indexOf('fa') === 0 ? 'fa' : 'en';
+var VER = {};
+function svg(p) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; }
+function apply() {
+  var L = T[lang];
+  document.documentElement.lang = lang; document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+  document.title = L.title;
+  document.querySelectorAll('[data-i]').forEach(function (el) { el.innerHTML = L[el.dataset.i] + (VER[el.dataset.i] ? ' <span class="ver">' + VER[el.dataset.i] + '</span>' : ''); });
+  document.querySelectorAll('[data-src-' + lang + ']').forEach(function (el) { el.src = el.getAttribute('data-src-' + lang); });
+  document.getElementById('feat').innerHTML = L.feat.map(function (f) { return '<div class="f"><div class="ic">' + svg(IC[f[0]]) + '</div><h3>' + f[1] + '</h3><p>' + f[2] + '</p></div>'; }).join('');
+  document.getElementById('steps').innerHTML = L.steps.map(function (s) { return '<div class="st"><h3>' + s[0] + '</h3><p>' + s[1] + '</p></div>'; }).join('');
+  document.getElementById('safe').innerHTML = L.safe.map(function (s) { return '<li>' + s + '</li>'; }).join('');
+  document.getElementById('faq').innerHTML = L.faq.map(function (q) { return '<details><summary>' + q[0] + '</summary><p>' + q[1] + '</p></details>'; }).join('');
+  document.querySelectorAll('#lang button').forEach(function (b) { b.classList.toggle('on', b.dataset.l === lang); });
+}
+document.getElementById('lang').onclick = function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  lang = b.dataset.l; try { localStorage.setItem('epic.site.lang', lang); } catch (x) {}
+  apply();
+};
+apply();
+// version + build on the download buttons (dl/windows.json is written by pages.yml from the latest release)
+fetch('dl/windows.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) {
+  if (!j || !j.version) return;
+  VER.dlWin = 'v' + j.version + (j.build ? ' build ' + j.build : '');
+  apply();
+}).catch(function () {});
+</script>
+<script data-goatcounter="https://plus98.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="https://corenetbase.com/support.js" defer></script>
+</body>
+</html>

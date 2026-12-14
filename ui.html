@@ -26,9 +26,7 @@ body{
 /* header */
 header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
 .brand{display:flex;align-items:center;gap:12px}
-.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
-  background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 22px rgba(61,139,255,.35)}
-.logo svg{width:24px;height:24px}
+.logo{width:46px;height:46px;flex:none;background-position:center;background-size:contain;background-repeat:no-repeat;filter:drop-shadow(0 6px 16px rgba(123,60,255,.35))}
 h1{font-size:18px;font-weight:700;letter-spacing:-.2px}
 .sub{color:var(--muted);font-size:12.5px;margin-top:1px}
 .chip{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;
@@ -120,6 +118,14 @@ footer{display:flex;align-items:center;justify-content:space-between;padding-top
 .toggle.on .sw{background:var(--accent)}
 .toggle.on .sw::after{inset-inline-start:19px;background:#fff}
 .hint{color:var(--dim)}
+.fright{display:flex;align-items:center;gap:12px}
+.ver{font:inherit;font-size:12px;direction:ltr;color:var(--muted);background:var(--panel);border:1px solid var(--line);
+  border-radius:999px;padding:4px 10px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:.15s}
+.ver:hover{color:var(--text);border-color:var(--line-h)}
+.ver.new{color:#e6dcff;border-color:rgba(160,110,255,.6);background:rgba(140,80,255,.14)}
+.ver.new::before{content:"";width:7px;height:7px;border-radius:50%;background:#a46bff;box-shadow:0 0 0 3px rgba(164,107,255,.2)}
+.notes{white-space:pre-wrap;direction:ltr;text-align:left;max-height:150px;overflow:auto;background:#0f1219;border:1px solid var(--line);
+  border-radius:10px;padding:8px 10px;font-size:12px;color:var(--muted);margin-bottom:14px;user-select:text}
 
 /* toast */
 .toast{position:fixed;left:50%;bottom:58px;transform:translate(-50%,16px);opacity:0;pointer-events:none;
@@ -147,12 +153,7 @@ body.dragging .card{transform:none!important;transition:none}
 <div class="app">
   <header>
     <div class="brand">
-      <div class="logo">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/>
-          <path d="M16 5.5h4.5M18.5 3.5l2 2-2 2"/><path d="M20.5 12H16M18 10l-2 2 2 2"/>
-        </svg>
-      </div>
+      <div class="logo" aria-hidden="true"></div>
       <div>
         <h1 data-i18n="title"></h1>
         <div class="sub" data-i18n="subtitle"></div>
@@ -165,7 +166,7 @@ body.dragging .card{transform:none!important;transition:none}
 
   <footer>
     <div class="toggle" id="autoClose"><div class="sw"></div><span data-i18n="autoClose"></span></div>
-    <span class="hint" data-i18n="hint"></span>
+    <div class="fright"><span class="hint" data-i18n="hint"></span><button class="ver" id="verBtn"></button></div>
   </footer>
 </div>
 
@@ -189,7 +190,10 @@ const L={
   error:'خطا: ',needsLogin:'«{n}» هنوز ذخیره نشده — توی Epic با همین اکانت لاگین کن و تیک Remember me رو بزن. دفعهٔ بعد خودش ذخیره میشه.',
   opened:'«{n}» باز شد',renameFor:'اسم جدید برای «{n}»:',save:'ذخیره',renamed:'اسم عوض شد',delTitle:'حذف «{n}»',
   delMsg:'لاگین ذخیره‌شدهٔ این اکانت پاک میشه. اکانت Epic خودش هیچ تغییری نمی‌کنه و هر وقت بخوای می‌تونی دوباره اضافه‌ش کنی.',
-  del:'حذف',deleted:'حذف شد'},
+  del:'حذف',deleted:'حذف شد',
+  upTitle:'نسخهٔ جدید آماده‌ست',upNew:'نسخهٔ جدید: {n}',upCur:'نسخهٔ تو: {n}',upNow:'آپدیت کن',upLater:'بعداً',
+  upBusy:'در حال دانلود و نصب…',upLatest:'آخرین نسخه رو داری',upFail:'آپدیت نشد: {n}',upCheck:'بررسی آپدیت',
+  upChecking:'در حال بررسی آپدیت…',upErr:'بررسی آپدیت نشد؛ اینترنت رو چک کن'},
  en:{title:'Epic Accounts',subtitle:'Click an account to open Epic signed in with it',autoClose:'Close this window after Epic opens',
   hint:'Right-click or ⋯ = rename / delete',rename:'Rename',delSaved:'Delete saved login',
   notInstalled:'Epic not installed',running:'Epic is open',closed:'Epic is closed',active:'Active',activeNoLogin:'Active · not signed in',
@@ -198,7 +202,10 @@ const L={
   error:'Error: ',needsLogin:'“{n}” isn’t saved yet — sign in to Epic with this account and tick “Remember me”. It’s saved automatically next time.',
   opened:'“{n}” opened',renameFor:'New name for “{n}”:',save:'Save',renamed:'Renamed',delTitle:'Delete “{n}”',
   delMsg:'The saved login for this account will be removed. Your Epic account itself isn’t changed, and you can add it again any time.',
-  del:'Delete',deleted:'Deleted'}
+  del:'Delete',deleted:'Deleted',
+  upTitle:'A new version is ready',upNew:'New version: {n}',upCur:'Your version: {n}',upNow:'Update now',upLater:'Later',
+  upBusy:'Downloading and installing…',upLatest:'You have the latest version',upFail:'Update failed: {n}',upCheck:'Check for updates',
+  upChecking:'Checking for updates…',upErr:'Couldn’t check for updates; check your internet'}
 };
 let lang='fa';
 try{ const l=localStorage.getItem('lang'); if(l==='en'||l==='fa') lang=l; }catch(e){}
@@ -424,6 +431,24 @@ $('#wClose').onclick=()=>{ try{ window.closeApp(); }catch(e){} };
   // the click that ends a drag must not open a card / toggle / close a box
   window.addEventListener('click',e=>{ if(eatClick){ eatClick=false; e.stopPropagation(); e.preventDefault(); } },true);
 })();
+// ---------- updates (update.go)
+let upd=null;
+function showUpdate(o){
+  modal(`<h3>${t('upTitle')}</h3><p>${esc(t('upNew',o.latest))}<br>${esc(t('upCur',o.current))}</p>
+    ${o.notes?`<div class="notes">${esc(o.notes)}</div>`:''}
+    <div class="row"><button class="btn primary" id="uGo">${t('upNow')}</button><button class="btn" id="uNo">${t('upLater')}</button></div>`);
+  $('#uGo').onclick=()=>{ $('#uGo').disabled=true; $('#uGo').textContent=t('upBusy'); try{ window.doUpdate(o.url); }catch(e){} };
+  $('#uNo').onclick=closeModal;
+}
+function markUpdate(o){ upd=o; const b=$('#verBtn'); b.classList.add('new'); b.title=t('upNew',o.latest); }
+window.onUpdate=o=>{ if(!o||!o.newer) return; markUpdate(o); if(!pending && !$('#scrim').classList.contains('show')) showUpdate(o); };
+window.onUpdateManual=o=>{
+  if(o.err){ toast(t('upErr'),'err',4200); return; }
+  if(o.newer){ markUpdate(o); showUpdate(o); } else toast(t('upLatest'));
+};
+window.onUpdateFail=m=>{ toast(t('upFail',m),'err',6000); const g=$('#uGo'); if(g){ g.disabled=false; g.textContent=t('upNow'); } };
+$('#verBtn').onclick=()=>{ if(upd){ showUpdate(upd); return; } toast(t('upChecking')); try{ window.checkUpdate(); }catch(e){} };
+(async()=>{ try{ const v=await window.appVersion(); $('#verBtn').textContent=v; $('#verBtn').title=t('upCheck'); }catch(e){} })();
 load(true);
 </script>
 </body>

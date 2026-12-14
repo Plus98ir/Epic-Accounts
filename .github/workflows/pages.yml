@@ -1,0 +1,60 @@
+# Publishes site/ with the latest release's exe under dl/, so downloads come from corenetbase.com:
+# GitHub's download host (release-assets.githubusercontent.com) is blocked in Iran.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths: [site/**, .github/workflows/pages.yml]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  # A release run starts on the tag, but the github-pages environment only deploys from main.
+  handoff:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml -R "$GITHUB_REPOSITORY" --ref main
+  build:
+    if: github.event_name != 'release'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Site + release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp -r site _site
+          mkdir -p _site/dl
+          gh release download -R "$GITHUB_REPOSITORY" -p Epic-Accounts.exe -D _site/dl
+          # what the app's update check reads (update.go checkSite): version + build from the versioned file name
+          gh release view -R "$GITHUB_REPOSITORY" --json tagName,assets,body -q '
+            ([.assets[].name | capture("^Epic-Accounts-v(?<v>[0-9.]+)-build(?<b>[0-9]+)[.]exe$")] | first) as $m
+            | {version: $m.v, build: ($m.b | tonumber), notes: .body, file: "Epic-Accounts.exe"}' > _site/dl/windows.json
+          cat _site/dl/windows.json
+          ls -l _site/dl
+          test -s _site/dl/Epic-Accounts.exe && test -s _site/dl/windows.json
+      - uses: actions/upload-pages-artifact@v3
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

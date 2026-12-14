@@ -23,11 +23,16 @@ Windows launcher that switches between several Epic Games accounts on ONE Window
 ## Code map
 - `main.go` everything Go: paths, Epic lookup (`findEpicExe`: v2 `%LOCALAPPDATA%\Epic Games\Launcher`, old Program Files, registry), v2 login (`isV2`, `v2Slot`, `copyDirFiles`), switching (`switchTo`, `saveCurrent`), Fortnite gfx, frameless window (`frameless`, `fitWindow`, `dragStart/dragMove`), JS bindings.
 - `creds.go` Credential Manager save/restore (`saveV2Login`, `restoreCreds`), DPAPI, token claims (`tokenInfo`, `credAccountID`), one-account-two-cards guard (`accountOwner`).
-- `ui.html` the whole UI (strings in `L.fa` / `L.en`), fonts injected at `/*FONTS*/`.
-- `rsrc_windows_amd64.syso` icon + manifest (icon group id 2), made from `app.ico` + `app.manifest` with akavel/rsrc.
+- `update.go` update check (site `dl/windows.json` first, GitHub API fallback, compares BUILD numbers) + self-update (exe swap, `.old` cleanup), auto check every 12 h cached in settings.json.
+- `ui.html` the whole UI (strings in `L.fa` / `L.en`), fonts + logo (`logo.png`) injected at `/*FONTS*/`; version chip bottom right = update button.
+- `site/` the public page corenetbase.com/Epic-Accounts/ (GitHub Pages via `.github/workflows/pages.yml`, adds the latest release exe + `windows.json` under `dl/`). `docs/` is internal, never published.
+- `rsrc_windows_amd64.syso` icon + manifest (icon group id 2): `~/go/bin/rsrc -manifest app.manifest -ico app.ico -arch amd64 -o rsrc_windows_amd64.syso`.
+- Icon: Sadeq's art WITHOUT the Epic Games logo (public). His original with the Epic logo is only in `private/epic-logo-icon/` — never in git/site (trademark).
 
-## Build
-Windows: Go is installed (`go build` works here directly). Linux sandbox:
+## Build + release
+Windows: `powershell -File build.ps1` → `dist\Epic-Accounts-v<ver>-build<N>.exe` + `dist\Epic-Accounts.exe` (N = commit count, ver = 1.<N/10>; commit FIRST).
+Release: `gh release create v<ver>-build<N> dist/Epic-Accounts-v…exe dist/Epic-Accounts.exe --title "v<ver> build <N>" --notes …` → pages.yml publishes it to the site; installed apps see it in their update check. Also copy the exe to Sadeq's `K:\` folder (both names).
+Repo: github.com/Plus98ir/Epic-Accounts (public, branch main). Cover `Epic-Accounts.png`, README.md + README.fa.md. Linux sandbox:
 ```
 export GOPROXY=direct GOSUMDB=off GOFLAGS=-mod=mod GOTOOLCHAIN=local
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-H windowsgui -s -w" -o "Epic Accounts.exe" .

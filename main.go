@@ -26,6 +26,9 @@ import (
 //go:embed ui.html
 var uiHTML string
 
+//go:embed logo.png
+var logoPNG []byte
+
 //go:embed fonts/Vazirmatn-Regular.woff2
 var fontRegular []byte
 
@@ -264,8 +267,8 @@ func savedAccounts() []string {
 // ---------------------------------------------------------------- new Epic launcher (v2)
 const v2Suffix = ".eglv2"
 
-func v2Root() string    { return filepath.Join(os.Getenv("LOCALAPPDATA"), "com.epicgames.eglv2") }
-func v2AuthDir() string { return filepath.Join(v2Root(), "auth") }
+func v2Root() string            { return filepath.Join(os.Getenv("LOCALAPPDATA"), "com.epicgames.eglv2") }
+func v2AuthDir() string         { return filepath.Join(v2Root(), "auth") }
 func v2Slot(name string) string { return filepath.Join(storeDir, name+v2Suffix) }
 
 // isV2: the new launcher is installed (it keeps its login in the auth folder, not in the old ini).
@@ -533,6 +536,9 @@ type settings struct {
 	AutoClose bool     `json:"autoClose"`
 	Order     []string `json:"order"`
 	Lang      string   `json:"lang"`
+	// last update check (update.go)
+	UpdateCheck int64       `json:"updateCheck,omitempty"`
+	Update      *updateInfo `json:"update,omitempty"`
 }
 
 var (
@@ -850,10 +856,39 @@ func main() {
 
 	w.Bind("closeApp", func() { w.Dispatch(func() { w.Terminate() }) })
 
+	// updates (update.go)
+	jsUpdate := func(fn string, v any) {
+		b, _ := json.Marshal(v)
+		w.Dispatch(func() { w.Eval("window." + fn + "&&window." + fn + "(" + string(b) + ")") })
+	}
+	w.Bind("appVersion", func() string { return versionLabel() })
+	w.Bind("checkUpdate", func() {
+		go func() {
+			in := checkUpdate()
+			if in.Err == "" {
+				cfgMu.Lock()
+				cfg.UpdateCheck, cfg.Update = time.Now().UnixMilli(), &in
+				saveSettings()
+				cfgMu.Unlock()
+			}
+			jsUpdate("onUpdateManual", in)
+		}()
+	})
+	w.Bind("doUpdate", func(url string) {
+		go func() {
+			if err := selfUpdate(url, func() { w.Dispatch(func() { w.Terminate() }) }); err != nil {
+				jsUpdate("onUpdateFail", err.Error())
+			}
+		}()
+	})
+	cleanupOld()
+	go autoCheck(func(in updateInfo) { jsUpdate("onUpdate", in) })
+
 	fonts := "" +
 		"@font-face{font-family:Vazirmatn;font-weight:400;src:url(data:font/woff2;base64," + base64.StdEncoding.EncodeToString(fontRegular) + ") format('woff2')}" +
 		"@font-face{font-family:Vazirmatn;font-weight:500;src:url(data:font/woff2;base64," + base64.StdEncoding.EncodeToString(fontMedium) + ") format('woff2')}" +
-		"@font-face{font-family:Vazirmatn;font-weight:700;src:url(data:font/woff2;base64," + base64.StdEncoding.EncodeToString(fontBold) + ") format('woff2')}"
+		"@font-face{font-family:Vazirmatn;font-weight:700;src:url(data:font/woff2;base64," + base64.StdEncoding.EncodeToString(fontBold) + ") format('woff2')}" +
+		".logo{background-image:url(data:image/png;base64," + base64.StdEncoding.EncodeToString(logoPNG) + ")}"
 	w.SetHtml(strings.Replace(uiHTML, "/*FONTS*/", fonts, 1))
 	w.Run()
 }
