@@ -138,6 +138,8 @@ footer{display:flex;align-items:center;justify-content:space-between;padding-top
 .wctl button:hover{background:rgba(255,255,255,.08);color:var(--text)}
 .wctl button.x:hover{background:#e5484d;color:#fff}
 .wctl svg{width:16px;height:16px}
+body.dragging{cursor:grabbing}
+body.dragging .card{transform:none!important;transition:none}
 .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:14px 0 4px;font-size:13px}
 </style>
 </head>
@@ -393,23 +395,34 @@ $('#lang').onclick=e=>{ const b=e.target.closest('button'); if(!b||b.dataset.l==
 applyLang();
 $('#wMin').onclick=()=>{ try{ window.minimize(); }catch(e){} };
 $('#wClose').onclick=()=>{ try{ window.closeApp(); }catch(e){} };
+// move the window by dragging ANY spot (cards too): a press that moves > 5px is a drag, not a click
 (()=>{
-  const hdr=document.querySelector('header');
-  let drag=null, raf=0, last=null;
-  hdr.addEventListener('pointerdown',e=>{
-    if(e.button!==0||e.target.closest('button,a,input')) return;
-    e.preventDefault();
-    drag={x:e.screenX,y:e.screenY,id:e.pointerId};
-    hdr.setPointerCapture(e.pointerId);
+  const root=document.documentElement;
+  let down=null, moving=false, raf=0, last=null, eatClick=false;
+  root.addEventListener('pointerdown',e=>{
+    if(e.button!==0||e.target.closest('button,a,input,textarea,select,.menu')) return;
+    down={x:e.screenX,y:e.screenY,id:e.pointerId}; moving=false;
     try{ window.dragStart(); }catch(x){}
   });
-  hdr.addEventListener('pointermove',e=>{
-    if(!drag||e.pointerId!==drag.id) return;
-    last=[e.screenX-drag.x,e.screenY-drag.y];
+  root.addEventListener('pointermove',e=>{
+    if(!down||e.pointerId!==down.id) return;
+    const dx=e.screenX-down.x, dy=e.screenY-down.y;
+    if(!moving){
+      if(Math.abs(dx)<5&&Math.abs(dy)<5) return;
+      moving=true; document.body.classList.add('dragging');
+      try{ root.setPointerCapture(down.id); }catch(x){}
+    }
+    last=[dx,dy];
     if(!raf) raf=requestAnimationFrame(()=>{ raf=0; if(last){ try{ window.dragMove(last[0],last[1],window.devicePixelRatio||1); }catch(x){} } });
   });
-  const end=e=>{ if(!drag) return; try{ hdr.releasePointerCapture(drag.id); }catch(x){} drag=null; };
-  hdr.addEventListener('pointerup',end); hdr.addEventListener('pointercancel',end);
+  const end=()=>{
+    if(!down) return;
+    if(moving){ eatClick=true; setTimeout(()=>eatClick=false,0); try{ root.releasePointerCapture(down.id); }catch(x){} }
+    down=null; moving=false; document.body.classList.remove('dragging');
+  };
+  root.addEventListener('pointerup',end); root.addEventListener('pointercancel',end);
+  // the click that ends a drag must not open a card / toggle / close a box
+  window.addEventListener('click',e=>{ if(eatClick){ eatClick=false; e.stopPropagation(); e.preventDefault(); } },true);
 })();
 load(true);
 </script>
